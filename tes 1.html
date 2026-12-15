@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz kita ♡</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ffe1ec, #f8c8dc, #fce4ec);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #75445a;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 10px 35px rgba(180, 80, 120, 0.15);
+    text-align: center;
+}
+
+.heart {
+    font-size: 45px;
+    margin-bottom: 10px;
+    animation: beat 1s infinite;
+}
+
+@keyframes beat {
+    50% { transform: scale(1.15); }
+}
+
+h1 {
+    color: #d85b8a;
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #a77a8c;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.start-btn, .next-btn, .restart-btn {
+    background: #e978a1;
+    color: white;
+    padding: 14px 25px;
+    border-radius: 30px;
+    width: 100%;
+    margin-top: 15px;
+}
+
+button:hover {
+    transform: scale(1.03);
+    opacity: 0.9;
+}
+
+.progress {
+    background: #f9dce7;
+    height: 9px;
+    border-radius: 20px;
+    margin: 15px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: #e978a1;
+    height: 100%;
+    width: 0%;
+    transition: 0.3s;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #b16d88;
+}
+
+.question {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 25px 0;
+    line-height: 1.5;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 2px solid #f3d2df;
+    background: #fff8fb;
+    color: #75445a;
+    border-radius: 13px;
+    text-align: left;
+}
+
+.option:hover:not(:disabled) {
+    background: #ffe4ee;
+    border-color: #e978a1;
+}
+
+.option.correct {
+    background: #dcf8e7;
+    border-color: #48b879;
+    color: #207a49;
+}
+
+.option.wrong {
+    background: #ffe1e1;
+    border-color: #e66b6b;
+    color: #b53d3d;
+}
+
+.option:disabled {
+    cursor: default;
+}
+
+.feedback {
+    display: none;
+    padding: 15px;
+    margin-top: 18px;
+    border-radius: 13px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.feedback.good {
+    display: block;
+    background: #e5f8eb;
+    color: #267447;
+}
+
+.feedback.bad {
+    display: block;
+    background: #fff0f0;
+    color: #a84444;
+}
+
+.hidden {
+    display: none;
+}
+
+.result-score {
+    font-size: 55px;
+    color: #e978a1;
+    font-weight: bold;
+    margin: 20px;
+}
+
+.result-text {
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.footer {
+    margin-top: 25px;
+    font-size: 12px;
+    color: #c18ca1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="home">
+        <div class="heart">💗</div>
+        <h1>Seberapa jauh adek mengenal hubungan kita?</h1>
+        <p class="subtitle">
+            adek jawab 10 pertanyaan ini
+            <br>
+            kalo benar nya dibawah 7 abang hukum wkwk
+        </p>
+
+        <button class="start-btn" onclick="startQuiz()">
+            Mulai Quiz ♡
+        </button>
+    </div>
+
+    <div id="quiz" class="hidden">
+
+        <div class="info">
+            <span id="questionNumber">Pertanyaan 1/10</span>
+            <span id="score">Skor: 0</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="question" id="question"></div>
+
+        <div id="options"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button class="next-btn hidden" id="nextBtn"
+        onclick="nextQuestion()">
+            Pertanyaan Selanjutnya →
+        </button>
+
+    </div>
+
+    <div id="result" class="hidden">
+        <div class="heart">💕</div>
+        <h1>Quiz Selesai!</h1>
+
+        <div class="result-score" id="finalScore"></div>
+
+        <h2 id="resultTitle"></h2>
+
+        <p class="result-text" id="resultText"></p>
+
+        <button class="restart-btn" onclick="restartQuiz()">
+            Main Lagi ♡
+        </button>
+    </div>
+
+    <div class="footer">
+        Dibuat oleh AI Aldza
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+    question: "Tanggal berapa abang dan adek jadian pertama kali?",
+    options: [
+        "22 September",
+        "18 September",
+        "23 September",
+        "21 September"
+    ],
+    answer: 0,
+    explanation: "22 September tengah malem sampai subuh adek duluan yang mancing maww ditembak ahaha"
+},
+
+{
+    question: "Apa yang sebaiknya dilakukan ketika abang lagi gak mood?",
+    options: [
+        "adek tanyain gak mood kenapa",
+        "adek diemin balik",
+        "adek kasih pap nen",
+        "adek manjain abang"
+    ],
+    answer: 2,
+    explanation: "nen adalah penambah semangat abang dan bikin hidup abang semakin berwarna wkwk"
+},
+
+{
+    question: "Siapa pertama kali yang jatuh cinta",
+    options: [
+        "Abang",
+        "Adek",
+        "Abang & Adek",
+        "gak ada"
+    ],
+    answer: 1,
+    explanation: "adekk sebelum ketemu di anon udah jatuh cinta sama abang"
+},
+
+{
+    question: "apa nama kontak adek di wa abang sekalang?",
+    options: [
+        "Alya Dzakira",
+        "My Alya",
+        "10ve",
+        "my love"
+    ],
+    answer: 2,
+    explanation: "btw bagus ga nama kontak nya dee?"
+},
+
+{
+    question: "dari pilihan ini, abang lebih suka makan apa?",
+    options: [
+        "nasi goleng",
+        "ayam geprek",
+        "siomay",
+        "bubur"
+    ],
+    answer: 2,
+    explanation: "hidup siomay"
+},
+
+{
+    question: "berapa jumlah foto album adek di galeri abang?",
+    options: [
+        "102",
+        "33",
+        "19",
+        "8"
+    ],
+    answer: 1,
+    explanation: "album favorit abang"
+},
+
+{
+    question: "berapa kali kita putus dan balikan?",
+    options: [
+        "1 kali",
+        "2 kali",
+        "5 kali",
+        "6 kali"
+    ],
+    answer: 2,
+    explanation: "eh bener apa salah 5 kali? lupa"
+},
+
+{
+    question: "Apa yang sebaiknya dilakukan untuk menjaga hubungan tetap harmonis?",
+    options: [
+        "saling ange, ange ange ange",
+        "Selalu menguji kesetiaan pasangan",
+        "Membatasi semua aktivitas pasangan",
+        "Tidak perlu berkomunikasi"
+    ],
+    answer: 0,
+    explanation: "dengan ange dan nafsu abang sama adek semakin tergila-gila"
+},
+
+{
+    question: "apa hobi abang ?",
+    options: [
+        "berenang",
+        "futsal",
+        "bikin adek nangis",
+        "main game"
+    ],
+    answer: 2,
+    explanation: "abang minimal bikin adek nangis 1x seminggu wkwk"
+},
+
+{
+    question: "berapa tanggal ulang tahun abang?",
+    options: [
+        "20 Maret",
+        "20 desember",
+        "20 april",
+        "19 Maret"
+    ],
+    answer: 1,
+    explanation: "alhamdulillah"
+}
+
+];
+
+let currentQuestion = 0;
+let totalScore = 0;
+let answered = false;
+
+function startQuiz() {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+
+    currentQuestion = 0;
+    totalScore = 0;
+
+    showQuestion();
+}
+
+function showQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").innerText =
+        `Pertanyaan ${currentQuestion + 1}/${questions.length}`;
+
+    document.getElementById("score").innerText =
+        `Skor: ${totalScore}`;
+
+    document.getElementById("progressBar").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    document.getElementById("question").innerText = q.question;
+
+    const optionsContainer = document.getElementById("options");
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.innerText =
+            String.fromCharCode(65 + index) + ". " + option;
+
+        button.onclick = () => checkAnswer(index);
+
+        optionsContainer.appendChild(button);
+
+    });
+
+    document.getElementById("feedback").className = "feedback";
+    document.getElementById("feedback").innerHTML = "";
+
+    document.getElementById("nextBtn").classList.add("hidden");
+
+}
+
+function checkAnswer(selected) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".option");
+    const feedback = document.getElementById("feedback");
+
+    buttons.forEach((button, index) => {
+
+        button.disabled = true;
+
+        if (index === q.answer) {
+            button.classList.add("correct");
+        }
+
+        if (index === selected && selected !== q.answer) {
+            button.classList.add("wrong");
+        }
+
+    });
+
+    if (selected === q.answer) {
+
+        totalScore++;
+
+        feedback.className = "feedback good";
+
+        feedback.innerHTML =
+            "✅ <b>Jawaban Benar!</b><br>" +
+            q.explanation;
+
+    } else {
+
+        feedback.className = "feedback bad";
+
+        feedback.innerHTML =
+            "❌ <b>Jawaban Salah!</b><br>" +
+            "Jawaban yang benar: <b>" +
+            q.options[q.answer] +
+            "</b><br><br>" +
+            q.explanation;
+
+    }
+
+    document.getElementById("score").innerText =
+        `Skor: ${totalScore}`;
+
+    document.getElementById("nextBtn").classList.remove("hidden");
+
+    if (currentQuestion === questions.length - 1) {
+        document.getElementById("nextBtn").innerText =
+            "Lihat Hasil Akhir 💗";
+    }
+
+}
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+
+}
+
+function showResult() {
+
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("progressBar").style.width = "100%";
+
+    document.getElementById("finalScore").innerText =
+        `${totalScore}/${questions.length}`;
+
+    let title = "";
+    let message = "";
+
+    if (totalScore >= 9) {
+        title = "aa cinta benerann 💗";
+        message = "kerenn adek bisaa dapet poin tinggi ahaha";
+    } else if (totalScore >= 7) {
+        title = "adek benelan cinta tapii masi ada yang salah:(";
+        message = "ihh adekk masih ada yang salah jawabannya, klarifikasi wkwk";
+    } else if (totalScore >= 5) {
+        title = "sayang abang nya dikit! 🌷";
+        message = "Lumayan! Masih ada beberapa hal yang bisa dipelajari bersama. Jangan berhenti memahami pasanganmu!";
+    } else {
+        title = "Time to Know More! 🥺";
+        message = "Tidak apa-apa! Kuis ini bukan penentu cinta kalian. Jadikan kesempatan untuk saling mengenal lebih dalam!";
+    }
+
+    document.getElementById("resultTitle").innerText = title;
+    document.getElementById("resultText").innerText = message;
+
+}
+
+function restartQuiz() {
+
+    document.getElementById("result").classList.add("hidden");
+    document.getElementById("home").classList.remove("hidden");
+
+    currentQuestion = 0;
+    totalScore = 0;
+
+}
+
+</script>
+
+</body>
+</html>
